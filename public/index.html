@@ -1,197 +1,202 @@
 <!DOCTYPE html>
-<html lang="en">
+<html>
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
 <title>B.S AI</title>
 <style>
-  *{margin:0;padding:0;box-sizing:border-box;font-family:system-ui,-apple-system,sans-serif}
-  body{display:flex;height:100vh;background:#0f0f0f;color:#fff;overflow:hidden}
-  .sidebar{width:260px;background:#171717;display:flex;flex-direction:column;padding:14px;flex-shrink:0}
-  .sidebar h2{font-size:20px;margin-bottom:12px}
-  .new-btn{background:#fff;color:#000;border:none;padding:10px;border-radius:10px;cursor:pointer;font-weight:600;margin-bottom:12px;width:100%}
-  .history{flex:1;overflow-y:auto;display:flex;flex-direction:column;gap:6px}
-  .hist-item{padding:10px;border-radius:8px;cursor:pointer;background:#222;font-size:14px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;display:flex;justify-content:space-between;align-items:center}
-  .hist-item.active{background:#333}
-  .hist-item span{flex:1;overflow:hidden;text-overflow:ellipsis}
-  .del{color:#ff5555;background:none;border:none;cursor:pointer;margin-left:6px}
-  .main{flex:1;display:flex;flex-direction:column;min-width:0}
-  .top{padding:14px 20px;border-bottom:1px solid #222;font-weight:700;font-size:18px}
-  #chat{flex:1;overflow-y:auto;padding:20px;display:flex;flex-direction:column;gap:14px}
-  .msg{max-width:85%;padding:12px 14px;border-radius:14px;line-height:1.5;font-size:15px;word-wrap:break-word}
-  .msg.user{background:#2a2a2a;align-self:flex-end}
-  .msg.ai{background:#1c1c1c;align-self:flex-start;width:100%;max-width:100%}
-  .msg.ai img{width:100%;border-radius:12px;margin-top:8px;max-width:600px;display:block}
-  .copy-msg{background:#333;color:#fff;border:none;padding:6px 10px;border-radius:8px;cursor:pointer;font-size:12px;margin-top:8px}
-  .input-area{display:flex;gap:8px;padding:14px;background:#171717;align-items:center}
-  .input-area input[type=text]{flex:1;padding:12px 14px;border-radius:12px;border:1px solid #333;background:#222;color:#fff;outline:none;font-size:15px}
-  .icon-btn{background:#333;color:#fff;border:none;width:44px;height:44px;border-radius:12px;cursor:pointer;font-size:20px;flex-shrink:0}
-  .send-btn{background:#fff;color:#000;border:none;padding:0 18px;height:44px;border-radius:12px;cursor:pointer;font-weight:700}
-  @media(max-width:700px){.sidebar{display:none}}
+* { box-sizing: border-box; margin:0; padding:0; font-family: -apple-system, system-ui, sans-serif; }
+html, body { height:100%; overflow:hidden; }
+body { display:flex; background:#0f0f0f; color:white; height:100dvh; width:100vw; }
+#sidebar { width:280px; min-width:280px; background:#171717; padding:12px; display:flex; flex-direction:column; overflow-y:auto; border-right:1px solid #222; }
+#sidebar h2 { font-size:18px; margin:12px 0; }
+#newChatBtn { background:white; color:black; border:none; padding:12px; border-radius:10px; cursor:pointer; font-weight:bold; margin-bottom:12px; }
+.chat-item { padding:10px 12px; border-radius:8px; cursor:pointer; display:flex; justify-content:space-between; align-items:center; font-size:14px; margin-bottom:4px; }
+.chat-item:hover, .chat-item.active { background:#2a2a2a; }
+.del { background:none; border:none; color:#888; cursor:pointer; font-size:16px; }
+#main { flex:1; display:flex; flex-direction:column; height:100dvh; position:relative; overflow:hidden; }
+#chatWrapper { flex:1; overflow-y:auto; position:relative; -webkit-overflow-scrolling: touch; }
+#chat { padding:20px; max-width:800px; margin:0 auto; width:100%; padding-bottom:120px; }
+.msg { margin-bottom:14px; padding:14px 16px; border-radius:14px; line-height:1.6; white-space:pre-wrap; word-break:break-word; position:relative; font-size:15px; }
+.user { background:#2a2a2a; margin-left:30px; }
+.ai { background:#1e1e1e; margin-right:10px; }
+.msg pre { background:#000; padding:12px; border-radius:8px; overflow-x:auto; margin:10px 0; position:relative; }
+.copy-btn { position:absolute; top:8px; right:8px; background:#333; color:white; border:none; padding:4px 8px; border-radius:6px; cursor:pointer; font-size:11px; }
+.copy-msg { background:#333; color:white; border:none; padding:6px 12px; border-radius:6px; cursor:pointer; font-size:12px; margin-top:8px; display:inline-flex; gap:4px; }
+
+/* FIXED BOTTOM INPUT - This fixes your zoom problem */
+#inputAreaWrapper { position:absolute; bottom:0; left:0; right:0; background: linear-gradient(transparent, #0f0f0f 30%); padding:12px 16px; padding-bottom: calc(12px + env(safe-area-inset-bottom)); }
+#inputArea { max-width:800px; margin:0 auto; display:flex; gap:8px; align-items:center; background:#1e1e1e; border-radius:24px; padding:6px 6px 6px 14px; border:1px solid #333; }
+#input { flex:1; padding:10px 0; border:none; background:transparent; color:white; outline:none; font-size:16px; }
+#imgBtn { background:transparent; color:#aaa; border:none; font-size:20px; cursor:pointer; padding:6px; }
+button.send { padding:10px 18px; border-radius:20px; border:none; background:white; color:black; font-weight:bold; cursor:pointer; }
+#preview { max-width:150px; border-radius:10px; display:none; margin:0 auto 10px; }
+
+#downBtn { position:absolute; bottom:90px; left:50%; transform:translateX(-50%); background:#2a2a2a; border:1px solid #444; color:white; width:36px; height:36px; border-radius:50%; cursor:pointer; display:none; z-index:10; box-shadow:0 4px 10px rgba(0,0,0,0.5); }
+#downBtn.show { display:flex; align-items:center; justify-content:center; }
+
+/* Mobile */
+@media (max-width: 768px) {
+  #sidebar { position:fixed; left:-100%; top:0; height:100dvh; z-index:100; transition:0.3s; }
+  #sidebar.open { left:0; }
+  #main { width:100%; }
+  .user { margin-left:10px; }
+}
+#menuBtn { display:none; }
+@media (max-width:768px){ #menuBtn{display:block; position:absolute; top:12px; left:12px; z-index:5; background:#2a2a2a; border:none; color:white; padding:8px 12px; border-radius:8px;} }
 </style>
 </head>
 <body>
-<div class="sidebar">
+<div id="sidebar">
   <h2>B.S AI</h2>
-  <button class="new-btn" onclick="newChat()">+ New Chat</button>
-  <div class="history" id="history"></div>
+  <button id="newChatBtn">+ New Chat</button>
+  <div id="historyList"></div>
 </div>
-
-<div class="main">
-  <div class="top">B.S AI - Ask Anything</div>
-  <div id="chat"></div>
-  <div class="input-area">
-    <input type="file" id="fileInput" accept="image/*" style="display:none" onchange="handleImage(this)">
-    <button class="icon-btn" onclick="document.getElementById('fileInput').click()" title="Upload image">📷</button>
-    <input type="text" id="input" placeholder="Ask B.S AI anything... try: generate a tree diagram" onkeydown="if(event.key==='Enter') send()">
-    <button class="send-btn" onclick="send()">Send</button>
+<div id="main">
+  <button id="menuBtn">☰</button>
+  <div id="chatWrapper">
+    <div id="chat"></div>
+  </div>
+  <button id="downBtn">↓</button>
+  <div id="inputAreaWrapper">
+    <img id="preview">
+    <div id="inputArea">
+      <input type="file" id="fileInput" accept="image/*" hidden>
+      <button id="imgBtn">📷</button>
+      <input id="input" placeholder="Ask B.S AI anything..." autocomplete="off">
+      <button class="send" onclick="send()">Send</button>
+    </div>
   </div>
 </div>
-
 <script>
-let chats = JSON.parse(localStorage.getItem('bs_chats') || '[]');
-let currentId = null;
-let pendingImage = null;
+let chats = JSON.parse(localStorage.getItem('bs_chats_v2') || '[]');
+let currentId = localStorage.getItem('bs_current_v2') || null;
+let currentImage = null;
+const chatWrapper = document.getElementById('chatWrapper');
+const downBtn = document.getElementById('downBtn');
 
-function save(){ localStorage.setItem('bs_chats', JSON.stringify(chats)); renderHistory(); }
-function newChat(){
-  const id = Date.now().toString();
-  chats.unshift({ id, title:'New Chat', messages:[] });
-  currentId = id; save(); renderChat();
+function save() {
+  localStorage.setItem('bs_chats_v2', JSON.stringify(chats));
+  localStorage.setItem('bs_current_v2', currentId);
+  renderHistory();
 }
-function renderHistory(){
-  const h = document.getElementById('history');
-  h.innerHTML = '';
+function renderHistory() {
+  const list = document.getElementById('historyList');
+  list.innerHTML = '';
   chats.forEach(c => {
-    const d = document.createElement('div');
-    d.className = 'hist-item' + (c.id===currentId?' active':'');
-    d.innerHTML = `<span>${c.title}</span><button class="del" onclick="deleteChat(event,'${c.id}')">x</button>`;
-    d.onclick = () => { currentId = c.id; renderHistory(); renderChat(); };
-    h.appendChild(d);
+    const div = document.createElement('div');
+    div.className = 'chat-item' + (c.id === currentId ? ' active' : '');
+    div.innerHTML = `<span>${c.title.slice(0,28)}</span><button class="del">🗑️</button>`;
+    div.querySelector('span').onclick = () => { currentId = c.id; loadChat(); renderHistory(); if(window.innerWidth<769) document.getElementById('sidebar').classList.remove('open'); };
+    div.querySelector('.del').onclick = (e) => {
+      e.stopPropagation();
+      chats = chats.filter(x => x.id !== c.id);
+      if (currentId === c.id) { currentId = null; document.getElementById('chat').innerHTML=''; }
+      save();
+    };
+    list.appendChild(div);
   });
 }
-function deleteChat(e,id){
-  e.stopPropagation();
-  chats = chats.filter(c=>c.id!==id);
-  if(currentId===id){ currentId = chats[0]?.id || null; }
-  save(); renderChat();
-}
-function renderChat(){
+function loadChat() {
+  const chat = chats.find(c => c.id === currentId);
   const box = document.getElementById('chat');
   box.innerHTML = '';
-  const chat = chats.find(c=>c.id===currentId);
-  if(!chat){ box.innerHTML = '<div class="msg ai">Hello! I am B.S AI. Ask me anything, upload a photo, or say "generate a tree diagram" and I will draw it for you.</div>'; return; }
+  if (!chat) return;
   chat.messages.forEach(m => addMsgToUI(m.role, m.content, false));
+  scrollToBottom();
 }
-function addMsgToUI(role, content, scroll=true){
-  const box = document.getElementById('chat');
-  const div = document.createElement('div');
-  div.className = 'msg ' + (role==='user'?'user':'ai');
-  if(content.startsWith('[IMAGE] ')){
-    const url = content.replace('[IMAGE] ','');
-    div.innerHTML = `<img src="${url}"><br><button class="copy-msg" onclick="window.open('${url}')">📥 Download</button>`;
-  } else if(content.startsWith('data:image')){
-    div.innerHTML = `<img src="${content}">`;
-  } else {
-    div.innerHTML = content.replace(/\n/g,'<br>') + (role==='assistant' ? `<br><button class="copy-msg" onclick="copyText(this)">📋 Copy</button>` : '');
-  }
-  box.appendChild(div);
-  if(scroll) box.scrollTop = box.scrollHeight;
-  return div;
+function newChat() {
+  currentId = Date.now().toString();
+  chats.unshift({ id: currentId, title: 'New Chat', messages: [] });
+  document.getElementById('chat').innerHTML = '';
+  save(); loadChat();
 }
-function copyText(btn){
-  const text = btn.parentElement.innerText.replace('📋 Copy','');
-  navigator.clipboard.writeText(text);
-  btn.textContent = '✅ Copied!';
-  setTimeout(()=>btn.textContent='📋 Copy',1500);
-}
-function handleImage(input){
-  const file = input.files[0];
-  if(!file) return;
+document.getElementById('newChatBtn').onclick = newChat;
+document.getElementById('menuBtn').onclick = () => document.getElementById('sidebar').classList.toggle('open');
+document.getElementById('imgBtn').onclick = () => document.getElementById('fileInput').click();
+document.getElementById('fileInput').onchange = (e) => {
+  const file = e.target.files[0];
   const reader = new FileReader();
   reader.onload = () => {
-    pendingImage = reader.result;
-    if(!currentId) newChat();
-    const chat = chats.find(c=>c.id===currentId);
-    chat.messages.push({role:'user', content: pendingImage});
-    addMsgToUI('user', pendingImage);
-    sendImageQuestion();
+    currentImage = reader.result;
+    const p = document.getElementById('preview');
+    p.src = currentImage; p.style.display = 'block';
   };
   reader.readAsDataURL(file);
-  input.value = '';
+};
+function formatText(text) {
+  return text.replace(/```(\w*)\n([\s\S]*?)```/g, (m, lang, code) => {
+    const safe = code.replace(/</g,'&lt;');
+    return `<pre><button class="copy-btn" onclick="copyCode(this)">Copy</button><code>${safe}</code></pre>`;
+  });
 }
-async function sendImageQuestion(){
+function copyCode(btn) {
+  const code = btn.parentElement.querySelector('code').innerText;
+  navigator.clipboard.writeText(code);
+  btn.innerText = 'Copied!'; setTimeout(()=>btn.innerText='Copy', 1500);
+}
+function addMsgToUI(role, content, doScroll=true) {
   const box = document.getElementById('chat');
-  const thinking = document.createElement('div');
-  thinking.className='msg ai'; thinking.textContent='Looking at your image... 👀';
-  box.appendChild(thinking);
-  // For now, describe that image was received - Groq text model will explain via chat
-  thinking.textContent = 'I can see your image. What do you want me to explain about it?';
-  save();
+  const div = document.createElement('div');
+  div.className = 'msg ' + (role==='user' ? 'user' : 'ai');
+  if (role === 'ai') {
+    div.innerHTML = formatText(content) + `<br><button class="copy-msg" onclick="copyMsg(this)">📋 Copy</button>`;
+  } else {
+    div.textContent = content;
+  }
+  box.appendChild(div);
+  if(doScroll) scrollToBottom();
 }
+function copyMsg(btn) {
+  const text = btn.parentElement.innerText.replace('📋 Copy','').replace('Copy','');
+  navigator.clipboard.writeText(text);
+  btn.innerText = 'Copied!'; setTimeout(()=>btn.innerText='📋 Copy', 1500);
+}
+function scrollToBottom(){ chatWrapper.scrollTo({ top: chatWrapper.scrollHeight, behavior: 'smooth' }); }
+chatWrapper.addEventListener('scroll', () => {
+  const nearBottom = chatWrapper.scrollHeight - chatWrapper.scrollTop - chatWrapper.clientHeight < 150;
+  if(nearBottom) downBtn.classList.remove('show');
+  else downBtn.classList.add('show');
+});
+downBtn.onclick = scrollToBottom;
 
-async function send(){
+async function send() {
   const input = document.getElementById('input');
   const text = input.value.trim();
-  if(!text) return;
-
-  // --- IMAGE GENERATION: triggers for ANY generate/draw/create ---
-  const lower = text.toLowerCase();
-  if(lower.includes('generate') || lower.includes('draw') || lower.includes('create') || lower.includes('make a picture') || lower.includes('make an image') || lower.includes('make a diagram')){
-    if(!currentId) newChat();
-    const chat = chats.find(c=>c.id===currentId);
-    if(chat.title==='New Chat') chat.title = text.slice(0,30);
-    chat.messages.push({role:'user', content:text});
-    addMsgToUI('user', text);
-    input.value = '';
-
-    const thinking = addMsgToUI('assistant', 'Drawing your image... 🎨 Please wait...');
-    try{
-      const res = await fetch('/generate-image', {
-        method:'POST',
-        headers:{'Content-Type':'application/json'},
-        body: JSON.stringify({ prompt: text })
-      });
-      const data = await res.json();
-      thinking.remove();
-      addMsgToUI('assistant', '[IMAGE] ' + data.imageUrl);
-      chat.messages.push({role:'assistant', content: '[IMAGE] ' + data.imageUrl});
-      save();
-    }catch(e){
-      thinking.textContent = 'Failed to generate image. Try again.';
-    }
-    return;
-  }
-
-  // --- NORMAL CHAT ---
-  if(!currentId) newChat();
-  const chat = chats.find(c=>c.id===currentId);
-  if(chat.title==='New Chat') chat.title = text.slice(0,30);
-  chat.messages.push({role:'user', content:text});
+  if (!text && !currentImage) return;
+  if (!currentId) newChat();
+  const chat = chats.find(c => c.id === currentId);
+  if (chat.messages.length === 0) chat.title = text.slice(0,30) || 'Image Chat';
+  chat.messages.push({ role:'user', content: text });
   addMsgToUI('user', text);
   input.value = '';
-
-  const thinking = addMsgToUI('assistant', 'Thinking...');
-  try{
+  const thinking = document.createElement('div');
+  thinking.className = 'msg ai'; thinking.textContent = 'Thinking...';
+  document.getElementById('chat').appendChild(thinking);
+  scrollToBottom();
+  try {
     const res = await fetch('/chat', {
       method:'POST',
       headers:{'Content-Type':'application/json'},
-      body: JSON.stringify({ messages: chat.messages.filter(m=>!m.content.startsWith('data:image') && !m.content.startsWith('[IMAGE]')).map(m=>({role:m.role, content:m.content})) })
+      body: JSON.stringify({ messages: chat.messages, image: currentImage })
     });
     const data = await res.json();
     thinking.remove();
-    const reply = data.reply || data.error || 'No reply';
-    addMsgToUI('assistant', reply);
-    chat.messages.push({role:'assistant', content: reply});
+    chat.messages.push({ role:'assistant', content: data.reply });
+    addMsgToUI('assistant', data.reply);
+    currentImage = null;
+    document.getElementById('preview').style.display='none';
     save();
-  }catch(e){
-    thinking.textContent = 'Error: ' + e.message;
-  }
+  } catch(e){ thinking.textContent='Error: '+e.message; }
 }
-
-if(chats.length===0) newChat();
-else { currentId = chats[0].id; renderHistory(); renderChat(); }
+document.getElementById('input').addEventListener('keydown', e => { if(e.key==='Enter') send(); });
+if (!currentId && chats.length===0) newChat();
+else { renderHistory(); loadChat(); }
 renderHistory();
+
+// Migrate old chats
+let old = localStorage.getItem('bs_chats');
+if(old && chats.length===0){ try{ chats=JSON.parse(old); save(); }catch{} }
 </script>
 </body>
 </html>

@@ -1,6 +1,6 @@
-require('dotenv').config();
 const express = require('express');
 const cors = require('cors');
+require('dotenv').config();
 const path = require('path');
 
 const app = express();
@@ -10,77 +10,68 @@ app.use(express.static(path.join(__dirname, 'public')));
 
 const GROQ_API_KEY = process.env.GROQ_API_KEY;
 
+// <<< THIS IS THE PROMPT YOU ASKED FOR - TOP OF FILE >>>
+const SYSTEM_PROMPT = `You are B.S AI - a direct, loyal, real assistant.
+- You have PERFECT memory: Remember everything user said in this chat.
+- Never say "As an AI" or lecture. Be real, helpful, funny, straight.
+- You are a senior full-stack dev expert. Give FULL working code.
+- If user uploads image, analyze it perfectly.
+- Keep replies concise but complete.`;
+
 app.post('/chat', async (req, res) => {
   try {
-    const { messages } = req.body;
+    const { messages, image } = req.body;
+    const model = image ? 'meta-llama/llama-4-scout-17b-16e-instruct' : 'openai/gpt-oss-120b';
+    let finalMessages = [
+      { role: 'system', content: SYSTEM_PROMPT },
+      ...messages.slice(0, -1)
+    ];
+    let last = messages[messages.length - 1].content;
+    if (image) {
+      finalMessages.push({
+        role: 'user',
+        content: [
+          { type: 'text', text: last },
+          { type: 'image_url', image_url: { url: image } }
+        ]
+      });
+    } else {
+      finalMessages.push({ role: 'user', content: last });
+    }
     const response = await fetch('https://api.groq.com/openai/v1/chat/completions', {
       method: 'POST',
       headers: {
-        'Authorization': `Bearer ${GROQ_API_KEY}`,
+        'Authorization': 'Bearer ' + GROQ_API_KEY,
         'Content-Type': 'application/json'
       },
-      body: JSON.stringify({
-        model: 'openai/gpt-oss-120b',
-        messages: messages,
-        temperature: 0.7,
-        max_tokens: 2000
-      })
+      body: JSON.stringify({ model, messages: finalMessages, temperature: 0.7, max_tokens: 4000 })
     });
     const data = await response.json();
-    if (data.error) return res.json({ error: data.error.message });
+    if (data.error) return res.json({ reply: 'Error: ' + data.error.message });
     res.json({ reply: data.choices[0].message.content });
   } catch (e) {
-    res.json({ error: e.message });
+    res.json({ reply: 'Server error: ' + e.message });
   }
 });
 
-// Image generation - FIXED: Turbo model, no safe filter, strong cleaning
 app.post('/generate-image', async (req, res) => {
   try {
-    let prompt = req.body.prompt || '';
-    // Remove ALL the request words, keep only the subject
-    prompt = prompt
-      .toLowerCase()
-      .replace(/can you/g, '')
-      .replace(/please/g, '')
-      .replace(/generate an image of/g, '')
-      .replace(/generate an image/g, '')
-      .replace(/generate image of/g, '')
-      .replace(/generate image/g, '')
-      .replace(/generate a/g, '')
-      .replace(/generate/g, '')
-      .replace(/create an image of/g, '')
-      .replace(/create image of/g, '')
-      .replace(/create a/g, '')
-      .replace(/create/g, '')
-      .replace(/draw a/g, '')
-      .replace(/draw/g, '')
-      .replace(/make a picture of/g, '')
-      .replace(/make an image of/g, '')
-      .replace(/make a diagram of/g, '')
-      .replace(/make a/g, '')
-      .replace(/make an/g, '')
-      .replace(/an image of/g, '')
-      .replace(/a picture of/g, '')
-      .trim();
-
+    let { prompt } = req.body;
+    prompt = prompt.toLowerCase()
+      .replace(/create/g, '').replace(/dream/g, '').replace(/draw/g, '')
+      .replace(/make a picture of/g, '').replace(/make an image of/g, '')
+      .replace(/make a diagram of/g, '').replace(/make a/g, '')
+      .replace(/make an/g, '').replace(/an image of/g, '').replace(/a picture of/g, '').trim();
     if (!prompt) prompt = 'beautiful landscape';
-
-    // For diagrams, add a description that Turbo likes
     if (prompt.includes('tree diagram')) {
-      prompt = 'educational tree diagram chart with branches, root, trunk, leaves, clear labels, white background, simple illustration';
+      prompt = 'educational tree diagram chart with labels, ' + prompt;
     }
-
     const cleanPrompt = encodeURIComponent(prompt);
-    const imageUrl = `https://image.pollinations.ai/prompt/${cleanPrompt}?width=1024&height=1024&seed=${Date.now()}&model=turbo&nologo=true`;
+    const imageUrl = `https://image.pollinations.ai/p/${cleanPrompt}?width=1024&height=1024&nologo=true`;
     res.json({ imageUrl });
   } catch (e) {
     res.json({ error: e.message });
   }
-});
-
-app.get('*', (req, res) => {
-  res.sendFile(path.join(__dirname, 'public', 'index.html'));
 });
 
 const PORT = process.env.PORT || 3000;
